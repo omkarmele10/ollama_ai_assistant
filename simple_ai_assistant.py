@@ -1,5 +1,6 @@
 # standard library imports
 import os
+import atexit
 from types import SimpleNamespace
 
 # Third-party imports
@@ -7,7 +8,8 @@ from openai import OpenAI
 from dotenv import load_dotenv
 
 # Local modules
-from tools import TOOLS, run_tool
+import  mcp_client
+from tools import TOOLS as LOCAL_TOOLS, run_tool as run_local_tool
 from Utilities.utilities import log
 from memory import list_chats, load_chat, save_chat
 
@@ -18,6 +20,13 @@ client = OpenAI(
     base_url = os.getenv("BASE_URL"),
     api_key = os.getenv("API_KEY")
 )
+
+
+mcp_client.start()  #start the mcp server
+atexit.register(mcp_client.stop) # stop when program end
+
+TOOLS  = LOCAL_TOOLS + mcp_client.TOOLS
+
 messages = []
 # safety limit for chaining
 MAX_STEPS = 5
@@ -88,6 +97,13 @@ def stream_chat(history):
         calls_list.append(calls[key])
     
     return full_response,calls_list
+
+# behave like router, decides where a tool call goes -> Local Tool or MCP Tool
+def run_tool(tool_call):
+    if tool_call.function.name in mcp_client.NAMES:
+        return mcp_client.run_tool(tool_call)
+    else :
+        return run_local_tool(tool_call)
     
 def build_tool_calls_payload(tool_calls):
     """

@@ -5,8 +5,7 @@ from datetime import datetime
 
 from Utilities.utilities import log
 from rag import search
-def get_current_time():
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
 
 def get_city_weather(city):
     url = f"https://wttr.in/{city}?format=3"
@@ -14,9 +13,6 @@ def get_city_weather(city):
     res.raise_for_status()# if something goes wrong, raise an exception
 
     return res.text
-
-def get_user_city():
-    return "Bangalore" 
 
 def web_search():
     return 0
@@ -42,17 +38,6 @@ def search_knowledge_base(query):
     
 
 TOOLS = [
-    {
-        "type" : "function",  
-        "function":{
-            "name" : "get_current_time",
-            "description":"Returns the current date & time as a formatted string.",
-            "parameters":{
-                "type": "object",
-                "properties":{},
-            }
-        }
-    },
     
     {
             "type" : "function",
@@ -70,16 +55,8 @@ TOOLS = [
                     "required":["city"]
                 }
             }
-        }   
-    ,
-    {
-        "type": "function",
-        "function": {
-            "name": "get_user_city",
-            "description": "Returns the city where the user lives. Use this when the user says 'my city', 'my Home', 'where I live' or 'my location' without naming the city.",
-            "parameters": {"type": "object", "properties": {}},
-        },
-    },
+    },   
+    
     {
         "type": "function",
         "function": {
@@ -102,9 +79,7 @@ TOOLS = [
 ]
 
 FUNCTION_NAME_TO_FUNCTION_MAP = {
-    "get_current_time" : get_current_time,
     "get_city_weather" : get_city_weather,
-    "get_user_city" : get_user_city,
     "search_knowledge_base": search_knowledge_base,
 }
 
